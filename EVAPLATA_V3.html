@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento Plan Anual - LLDM</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 15px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative; /* Para posicionar el botón de inicio */
+        }
+
+        #homeButton {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: auto;
+            padding: 10px 20px;
+            background-color: var(--warning);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.3s;
+        }
+
+        #homeButton:hover {
+            background-color: #e67e22;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .login-section, .church-selector, .month-selector {
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-section {
+            display: block;
+        }
+        
+        .church-selector, .month-selector {
+            display: none;
+        }
+        
+        select, button, input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .area-container {
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .area-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .activity-table th, .activity-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 0.85rem;
+        }
+        
+        .activity-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .activity-name {
+            width: 60%;
+            font-weight: 500;
+        }
+        
+        .month-column {
+            width: 20%;
+            text-align: center;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 8px 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .progress-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .progress-completed {
+            background-color: var(--success);
+        }
+        
+        .progress-pending {
+            background-color: var(--danger);
+        }
+        
+        .progress-partial {
+            background-color: var(--warning);
+        }
+        
+        .summary-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .summary-section h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .save-message {
+            background-color: var(--success);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .admin-info, .church-info {
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .admin-info {
+             background-color: var(--warning);
+        }
+
+        .church-info {
+             background-color: var(--secondary);
+        }
+        
+        .month-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .month-navigation button {
+            width: 48%;
+        }
+        
+        @media (max-width: 767px) {
+            header {
+                padding-bottom: 70px; /* Espacio para el botón en móviles */
+            }
+            #homeButton {
+                top: auto;
+                bottom: 10px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100% - 30px);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 95%;
+                margin: 0 auto;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .login-section, .church-selector, .month-selector {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            
+            select, button, input {
+                width: 48%;
+                margin-bottom: 0;
+            }
+            
+            .activity-table th, .activity-table td {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Seguimiento del Plan Anual de Actividades</h1>
+            <p>Evaluación mensual del cumplimiento</p>
+            <button id="homeButton" style="display: none;">Volver al Inicio</button>
+        </header>
+        
+        <div class="login-section" id="loginSection">
+            <input type="text" id="churchCode" placeholder="Ingrese el código de la iglesia">
+            <button id="loginButton">Ingresar</button>
+        </div>
+        
+        <div class="admin-info" id="adminInfo" style="display: none;">
+            Modo Administrador - Acceso completo a todas las iglesias
+        </div>
+        
+        <div class="church-info" id="churchInfo" style="display: none;"></div>
+
+        <div class="church-selector" id="churchSelector">
+            <select id="churchSelect">
+                <option value="">Seleccione una Iglesia</option>
+                <option value="POSINTEPE">POSINTEPE</option>
+                <option value="ESTELI">ESTELI</option>
+                <option value="MATAGALPA">MATAGALPA</option>
+                <option value="LEON">LEON</option>
+                <option value="SEBACO">SEBACO</option>
+                <option value="LA DALIA">LA DALIA</option>
+                <option value="SIUNA">SIUNA</option>
+                <option value="POSOLTEGA">POSOLTEGA</option>
+                <option value="PUERTO CABEZAS">PUERTO CABEZAS</option>
+                <option value="CHINANDEGA">CHINANDEGA</option>
+                <option value="LA EMPRESA">LA EMPRESA</option>
+                <option value="BOACO">BOACO</option>
+            </select>
+            <button id="loadData">Cargar Datos</button>
+        </div>
+        
+        <div class="month-selector" id="monthSelector">
+            <select id="monthSelect">
+                <option value="SEP">Septiembre</option>
+                <option value="OCT">Octubre</option>
+                <option value="NOV">Noviembre</option>
+                <option value="DIC">Diciembre</option>
+                <option value="ENE">Enero</option>
+                <option value="FEB">Febrero</option>
+                <option value="MAR">Marzo</option>
+                <option value="ABR">Abril</option>
+                <option value="MAY">Mayo</option>
+                <option value="JUN">Junio</option>
+                <option value="JUL">Julio</option>
+                <option value="AGO">Agosto</option>
+            </select>
+            <button id="saveProgress">Guardar Progreso</button>
+        </div>
+        
+        <div class="month-navigation" id="monthNavigation" style="display: none;">
+            <button id="prevMonth">Mes Anterior</button>
+            <button id="nextMonth">Mes Siguiente</button>
+        </div>
+        
+        <div id="dataContainer">
+            <!-- Las áreas y actividades se cargarán aquí dinámicamente -->
+        </div>
+        
+        <div class="summary-section" style="display: none;">
+            <h3>Resumen de Cumplimiento</h3>
+            <div id="summaryContent">
+                <!-- El resumen se generará dinámicamente -->
+            </div>
+        </div>
+        
+        <div class="save-message" id="saveMessage">
+            ¡Datos guardados correctamente!
+        </div>
+    </div>
+
+    <script>
+        // Códigos de acceso para cada iglesia y administrador
+        const accessCodes = {
+            "GR02": "POSINTEPE",
+            "ES01": "ESTELI",
+            "MT01": "MATAGALPA",
+            "MT02": "SEBACO",
+            "LE01": "LEON",
+            "MT03": "LA DALIA",
+            "CH02": "POSOLTEGA",
+            "RN02": "SIUNA",
+            "RN01": "PUERTO CABEZAS",
+            "CH01": "CHINANDEGA",
+            "MT04": "LA EMPRESA",
+            "BC01": "BOACO",
+            "PTA0002": "ADMIN" // Código de administrador
+        };
+
+        // Datos de actividades por área
+        const activitiesData = {
+            "ÁREA DE EVANGELIZACIÓN": {
+                objetivo: "Incrementar la membrecía de la Iglesia Local",
+                actividades: [
+                    "1. REUNIONES FAMILIARES", "2. JORNADAS DE EVANGELIZACIÓN", "3. CULTOS DE VISITAS",
+                    "4. REALIZACIÓN DE BAUTISMOS EN AGUA", "5. RESTAURACIÓN DE HERMANOS RETIRADOS.", "6. PRESENTACIONES CORALES",
+                    "7. REUNIÓN CON COMISIÓN DE ESTADÍSTICAS", "8. REUNIÓN CON DIRECTORES DE CORO"
+                ]
+            },
+            "ÁREA DE OFICIOS SAGRADOS": {
+                objetivo: "Lograr la prosperidad espiritual de la Iglesia Local",
+                actividades: ["1. REALIZAR AVIVAMIENTOS", "2. MATRIMONIOS", "3. PRESENTACIÓN DE NIÑOS DE 40 DÍAS", "4. BAUTISMOS"]
+            },
+            "ÁREA ESPIRITUAL": {
+                objetivo: "Fortalecer la vida espiritual de la Iglesia Local",
+                actividades: ["1. ESTUDIOS DE JÓVENES", "2. ESTUDIOS DE MATRIMONIOS", "3. ESTUDIOS DE NIÑOS", "4. ESTUDIOS CON ALMAS NUEVAS", "5. ESTUDIOS HERMANOS SOLOS"]
+            },
+            "ÁREA PATRIMONIAL": {
+                objetivo: "Lograr el mejoramiento patrimonial de la Iglesia Local",
+                actividades: [
+                    "1. ADQUISICIÓN DE TERRENO", "2. LEGALIZACIÓN DE TERRENO", "3. CONSTRUCCIÓN O REMODELACIÓN DE CASA DE ORACIÓN",
+                    "4. CONSTRUCCIÓN O REMODELACIÓN DE CASA PASTORAL", "5. CONSTRUCCIÓN O REMODELACIÓN EN OBRAS", "6. MANTENIMIENTO DE CASA DE ORACIÓN",
+                    "7. MANTENIMIENTO DE CASA PASTORAL.", "8. EQUIPAMIENTO DE CASA DE ORACIÓN", "9. EQUIPAMIENTO DE CASA PASTORAL",
+                    "10. REUNIÓN CON COMISIÓN DE PATRIMONIO Y PRO CONSTRUCCIÓN"
+                ]
+            },
+            "ÁREA FINANCIERA": {
+                objetivo: "Despertar en la Iglesia la liberalidad y las buenas obras",
+                actividades: ["1. TEMAS DOCTRINALES QUE ABORDEN LA VIRTUD DE LA LIBERALIDAD", "2. ACTIVIDADES QUE GENEREN INGRESOS", "3. REUNIÓN CON COMISIÓN DE FINANZAS", "4. CREACIÓN DE PROYECTOS QUE GENEREN INGRESOS"]
+            },
+            "ÁREA SOCIAL": {
+                objetivo: "Lograr y promover el desarrollo socio económico de la Iglesia y sus alrededores",
+                actividades: ["FORMULACIÓN Y GESTIÓN DE PROYECTOS PARA IGLESIA", "GESTIÓN DE PROYECTOS DE LA IGLESIA EN LA COMUNIDAD", "REALIZACIÓN DE OBRA SOCIAL EN LA COMUNIDAD."]
+            },
+            "ÁREA CULTURAL": {
+                objetivo: "Promover el arte, educación, vida saludable, medio ambiente, historia de la Iglesia.",
+                actividades: [
+                    "1. FORMULACIÓN Y GESTIÓN DE PROYECTOS PARA IGLESIA LOCAL", "2. REALIZAR EVENTOS PARA RECORDAR HISTORIA DE LA IGLESIA", "3. CREACIÓN DE CORO DE LA IGLESIA",
+                    "4. CEREMONIA DE GRADUANDOS", "5. REUNIONES CON PROFESIONISTAS", "6. CURSOS DE CAPACITACIÓN CON INSTITUCIONES"
+                ]
+            }
+        };
+
+        const months = ["SEP", "OCT", "NOV", "DIC", "ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO"];
+        const monthNames = {
+            "SEP": "Septiembre", "OCT": "Octubre", "NOV": "Noviembre", "DIC": "Diciembre",
+            "ENE": "Enero", "FEB": "Febrero", "MAR": "Marzo", "ABR": "Abril",
+            "MAY": "Mayo", "JUN": "Junio", "JUL": "Julio", "AGO": "Agosto"
+        };
+
+        let currentChurch = "";
+        let currentMonth = "";
+        let isAdmin = false;
+
+        const loginSection = document.getElementById('loginSection');
+        const adminInfo = document.getElementById('adminInfo');
+        const churchInfo = document.getElementById('churchInfo');
+        const churchSelector = document.getElementById('churchSelector');
+        const monthSelector = document.getElementById('monthSelector');
+        const monthNavigation = document.getElementById('monthNavigation');
+        const churchCodeInput = document.getElementById('churchCode');
+        const loginButton = document.getElementById('loginButton');
+        const churchSelect = document.getElementById('churchSelect');
+        const loadDataBtn = document.getElementById('loadData');
+        const monthSelect = document.getElementById('monthSelect');
+        const saveProgressBtn = document.getElementById('saveProgress');
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+        const dataContainer = document.getElementById('dataContainer');
+        const summaryContent = document.getElementById('summaryContent');
+        const summarySection = document.querySelector('.summary-section');
+        const saveMessage = document.getElementById('saveMessage');
+        const homeButton = document.getElementById('homeButton');
+
+        
+        loginButton.addEventListener('click', function() {
+            const code = churchCodeInput.value.trim().toUpperCase();
+            
+            if (accessCodes[code]) {
+                homeButton.style.display = 'block';
+                if (code === "PTA0002") {
+                    isAdmin = true;
+                    adminInfo.style.display = 'block';
+                    churchSelector.style.display = 'flex';
+                    loginSection.style.display = 'none';
+                    currentChurch = "";
+                } else {
+                    isAdmin = false;
+                    adminInfo.style.display = 'none';
+                    churchSelector.style.display = 'none';
+                    monthSelector.style.display = 'flex';
+                    monthNavigation.style.display = 'flex';
+                    loginSection.style.display = 'none';
+                    currentChurch = accessCodes[code];
+                    
+                    churchInfo.textContent = `Iglesia: ${currentChurch}`;
+                    churchInfo.style.display = 'block';
+
+                    currentMonth = "SEP";
+                    monthSelect.value = currentMonth;
+                    loadChurchData(currentChurch, currentMonth);
+                }
+                
+                localStorage.setItem('currentChurch', currentChurch);
+                localStorage.setItem('isAdmin', isAdmin);
+            } else {
+                alert('Código incorrecto. Por favor, verifique e intente nuevamente.');
+            }
+        });
+
+        loadDataBtn.addEventListener('click', function() {
+            if (!isAdmin) return;
+            
+            const selectedChurch = churchSelect.value;
+            if (!selectedChurch) {
+                alert('Por favor, seleccione una iglesia');
+                return;
+            }
+            
+            homeButton.style.display = 'block';
+            currentChurch = selectedChurch;
+
+            churchInfo.textContent = `Iglesia: ${currentChurch}`;
+            churchInfo.style.display = 'block';
+
+            monthSelector.style.display = 'flex';
+            monthNavigation.style.display = 'flex';
+            currentMonth = "SEP";
+            monthSelect.value = currentMonth;
+            loadChurchData(currentChurch, currentMonth);
+        });
+
+        monthSelect.addEventListener('change', function() {
+            currentMonth = this.value;
+            loadChurchData(currentChurch, currentMonth);
+        });
+
+        prevMonthBtn.addEventListener('click', function() {
+            const currentIndex = months.indexOf(currentMonth);
+            if (currentIndex > 0) {
+                currentMonth = months[currentIndex - 1];
+                monthSelect.value = currentMonth;
+                loadChurchData(currentChurch, currentMonth);
+            }
+        });
+
+        nextMonthBtn.addEventListener('click', function() {
+            const currentIndex = months.indexOf(currentMonth);
+            if (currentIndex < months.length - 1) {
+                currentMonth = months[currentIndex + 1];
+                monthSelect.value = currentMonth;
+                loadChurchData(currentChurch, currentMonth);
+            }
+        });
+
+        saveProgressBtn.addEventListener('click', saveProgress);
+        
+        homeButton.addEventListener('click', goToHome);
+
+        function loadChurchData(church, month) {
+            dataContainer.innerHTML = '';
+            summaryContent.innerHTML = '';
+            summarySection.style.display = 'block';
+            
+            const monthTitle = document.createElement('h2');
+            monthTitle.textContent = `Mes: ${monthNames[month]}`;
+            monthTitle.style.textAlign = 'center';
+            monthTitle.style.marginBottom = '15px';
+            monthTitle.style.color = 'var(--primary)';
+            dataContainer.appendChild(monthTitle);
+            
+            Object.keys(activitiesData).forEach(area => {
+                const areaContainer = document.createElement('div');
+                areaContainer.className = 'area-container';
+                
+                const areaHeader = document.createElement('div');
+                areaHeader.className = 'area-header';
+                areaHeader.textContent = `${area}: ${activitiesData[area].objetivo}`;
+                
+                const table = document.createElement('table');
+                table.className = 'activity-table';
+                
+                const thead = document.createElement('thead');
+                thead.innerHTML = `<tr><th class="activity-name">ACTIVIDAD</th><th class="month-column">${monthNames[month]}</th></tr>`;
+                table.appendChild(thead);
+                
+                const tbody = document.createElement('tbody');
+                
+                activitiesData[area].actividades.forEach(activity => {
+                    const row = document.createElement('tr');
+                    const cellId = `${church}-${area}-${activity}-${month}`;
+                    const savedValue = localStorage.getItem(cellId) || '';
+                    
+                    row.innerHTML = `
+                        <td class="activity-name">${activity}</td>
+                        <td class="month-column">
+                            <input type="number" min="0" 
+                                   id="${cellId}" 
+                                   value="${savedValue}" 
+                                   data-church="${church}"
+                                   data-area="${area}"
+                                   data-activity="${activity}"
+                                   data-month="${month}">
+                        </td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                });
+                
+                table.appendChild(tbody);
+                areaContainer.appendChild(areaHeader);
+                areaContainer.appendChild(table);
+                dataContainer.appendChild(areaContainer);
+            });
+            
+            generateSummary(church);
+        }
+
+        function saveProgress() {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            let savedCount = 0;
+            
+            inputs.forEach(input => {
+                if (input.dataset.month === currentMonth) { // Only save for the current month view
+                    localStorage.setItem(input.id, input.value);
+                    if (input.value !== '') {
+                        savedCount++;
+                    }
+                }
+            });
+            
+            saveMessage.textContent = `¡${savedCount} datos guardados correctamente para ${monthNames[currentMonth]}!`;
+            saveMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                saveMessage.style.display = 'none';
+            }, 3000);
+            
+            generateSummary(currentChurch);
+        }
+
+        function generateSummary(church) {
+            summaryContent.innerHTML = '';
+            
+            let totalActivities = 0;
+            let completedActivities = 0;
+            
+            Object.keys(activitiesData).forEach(area => {
+                const areaItem = document.createElement('div');
+                areaItem.className = 'summary-item';
+                
+                let areaActivities = activitiesData[area].actividades.length;
+                let areaCompleted = 0;
+                totalActivities += areaActivities;
+                
+                activitiesData[area].actividades.forEach(activity => {
+                    let activityCompleted = false;
+                    for (const month of months) {
+                        const cellId = `${church}-${area}-${activity}-${month}`;
+                        const value = localStorage.getItem(cellId);
+                        if (value && parseInt(value) > 0) {
+                            activityCompleted = true;
+                            break;
+                        }
+                    }
+                    if (activityCompleted) {
+                        areaCompleted++;
+                    }
+                });
+                
+                completedActivities += areaCompleted;
+                const completionRate = areaActivities > 0 ? Math.round((areaCompleted / areaActivities) * 100) : 0;
+                
+                areaItem.innerHTML = `<span>${area}</span><span>${areaCompleted}/${areaActivities} (${completionRate}%)</span>`;
+                summaryContent.appendChild(areaItem);
+            });
+            
+            const generalItem = document.createElement('div');
+            generalItem.className = 'summary-item';
+            generalItem.style.backgroundColor = '#e8f4fd';
+            generalItem.style.fontWeight = 'bold';
+            
+            const overallRate = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0;
+            
+            generalItem.innerHTML = `<span>RESUMEN GENERAL</span><span>${completedActivities}/${totalActivities} (${overallRate}%)</span>`;
+            
+            summaryContent.appendChild(generalItem);
+        }
+
+        function goToHome() {
+            adminInfo.style.display = 'none';
+            churchInfo.style.display = 'none';
+            churchSelector.style.display = 'none';
+            monthSelector.style.display = 'none';
+            monthNavigation.style.display = 'none';
+            dataContainer.innerHTML = '';
+            summarySection.style.display = 'none';
+            saveMessage.style.display = 'none';
+            homeButton.style.display = 'none';
+
+            loginSection.style.display = 'block';
+            if (window.matchMedia("(min-width: 768px)").matches) {
+                loginSection.style.display = 'flex';
+            }
+
+            currentChurch = "";
+            currentMonth = "";
+            isAdmin = false;
+            churchCodeInput.value = ""; 
+
+            localStorage.removeItem('currentChurch');
+            localStorage.removeItem('isAdmin');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedChurch = localStorage.getItem('currentChurch');
+            const savedIsAdmin = localStorage.getItem('isAdmin') === 'true';
+            
+            if (savedChurch || savedIsAdmin) {
+                homeButton.style.display = 'block';
+                if (savedIsAdmin) {
+                    isAdmin = true;
+                    adminInfo.style.display = 'block';
+                    churchSelector.style.display = 'flex';
+                    loginSection.style.display = 'none';
+                    
+                    if (savedChurch) {
+                        churchSelect.value = savedChurch;
+                        currentChurch = savedChurch;
+
+                        churchInfo.textContent = `Iglesia: ${currentChurch}`;
+                        churchInfo.style.display = 'block';
+                        
+                        monthSelector.style.display = 'flex';
+                        monthNavigation.style.display = 'flex';
+                        currentMonth = "SEP";
+                        monthSelect.value = currentMonth;
+                        loadChurchData(currentChurch, currentMonth);
+                    }
+                } else if (savedChurch) {
+                    currentChurch = savedChurch;
+
+                    churchInfo.textContent = `Iglesia: ${currentChurch}`;
+                    churchInfo.style.display = 'block';
+
+                    monthSelector.style.display = 'flex';
+                    monthNavigation.style.display = 'flex';
+                    loginSection.style.display = 'none';
+                    currentMonth = "SEP";
+                    monthSelect.value = currentMonth;
+                    loadChurchData(currentChurch, currentMonth);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
